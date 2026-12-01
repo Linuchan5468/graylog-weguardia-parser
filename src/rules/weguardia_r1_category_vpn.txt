@@ -1,0 +1,8 @@
+rule "weguardia_r1_category_vpn"
+when
+  has_field("_wg_payload") AND to_string($message.weguardia_category) == "vpn"
+then
+  set_field("logtype", "vpn");
+  set_field("eventfamily", "vpn");
+  set_field("weguardia_parse_status", "parsed");
+end

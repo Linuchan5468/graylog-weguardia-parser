@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_act"
+when
+  has_field("_wg_act") AND (true)
+then
+  set_field("action", to_string($message._wg_act));
+end

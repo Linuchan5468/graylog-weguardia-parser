@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_dport"
+when
+  has_field("_wg_dport") AND (regex("^[0-9]{1,18}$", to_string($message._wg_dport)).matches == true AND to_long(to_string($message._wg_dport)) <= 65535)
+then
+  set_field("dstport", to_long(to_string($message._wg_dport)));
+end

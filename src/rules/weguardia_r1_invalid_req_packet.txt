@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_req_packet"
+when
+  has_field("_wg_req_packet") AND NOT (regex("^[0-9]{1,18}$", to_string($message._wg_req_packet)).matches == true)
+then
+  set_field("_wg_invalid", true);
+end

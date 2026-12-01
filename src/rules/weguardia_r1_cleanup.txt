@@ -1,0 +1,39 @@
+rule "weguardia_r1_cleanup"
+when
+  has_field("_wg_payload")
+then
+  remove_field("_wg_payload");
+  remove_field("_wg_header");
+  remove_field("_wg_invalid");
+  remove_field("_wg_sip");
+  remove_field("_wg_dip");
+  remove_field("_wg_sport");
+  remove_field("_wg_dport");
+  remove_field("_wg_protocol");
+  remove_field("_wg_act");
+  remove_field("_wg_event");
+  remove_field("_wg_event_code");
+  remove_field("_wg_session_id");
+  remove_field("_wg_rule_num");
+  remove_field("_wg_uid");
+  remove_field("_wg_user");
+  remove_field("_wg_result");
+  remove_field("_wg_loglev");
+  remove_field("_wg_group");
+  remove_field("_wg_grouplev");
+  remove_field("_wg_req_byte");
+  remove_field("_wg_res_byte");
+  remove_field("_wg_req_packet");
+  remove_field("_wg_res_packet");
+  remove_field("_wg_delta_time");
+  remove_field("_wg_create_time");
+  remove_field("_wg_end_time");
+  remove_field("_wg_timeout");
+  remove_field("_wg_module");
+  remove_field("_wg_device");
+  remove_field("_wg_subject");
+  remove_field("_wg_r_sip");
+  remove_field("_wg_r_dip");
+  remove_field("_wg_r_sport");
+  remove_field("_wg_r_dport");
+end

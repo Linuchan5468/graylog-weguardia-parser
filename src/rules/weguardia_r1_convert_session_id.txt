@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_session_id"
+when
+  has_field("_wg_session_id") AND (true)
+then
+  set_field("sessionid", to_string($message._wg_session_id));
+end

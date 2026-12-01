@@ -1,0 +1,9 @@
+{
+  "solution": "weguardia",
+  "revision": 1,
+  "rules": 101,
+  "pipelines": 1,
+  "structural_checks": "passed",
+  "sha256": "618d7104f13f40edfbc8546c963f124352da1873d0ebd947dfbc3d47592649fc",
+  "server_runtime_tested": false
+}

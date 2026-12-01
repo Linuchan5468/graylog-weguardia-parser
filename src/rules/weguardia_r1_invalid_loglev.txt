@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_loglev"
+when
+  has_field("_wg_loglev") AND NOT (regex("^[0-9]{1,18}$", to_string($message._wg_loglev)).matches == true AND to_long(to_string($message._wg_loglev)) <= 7)
+then
+  set_field("_wg_invalid", true);
+end

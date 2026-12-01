@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_r_dip"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)r_dip=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)r_dip=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_r_dip", x["value"]);
+end

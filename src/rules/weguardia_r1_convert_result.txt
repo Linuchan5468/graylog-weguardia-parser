@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_result"
+when
+  has_field("_wg_result") AND (true)
+then
+  set_field("result", to_string($message._wg_result));
+end

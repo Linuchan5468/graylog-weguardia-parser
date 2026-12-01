@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_sport"
+when
+  has_field("_wg_sport") AND NOT (regex("^[0-9]{1,18}$", to_string($message._wg_sport)).matches == true AND to_long(to_string($message._wg_sport)) <= 65535)
+then
+  set_field("_wg_invalid", true);
+end

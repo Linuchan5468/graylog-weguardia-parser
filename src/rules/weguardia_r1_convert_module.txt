@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_module"
+when
+  has_field("_wg_module") AND (true)
+then
+  set_field("weguardia_module", to_string($message._wg_module));
+end

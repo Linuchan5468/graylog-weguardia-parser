@@ -1,0 +1,6 @@
+rule "weguardia_r1_continue_5"
+when
+  has_field("_wg_payload")
+then
+  set_field("weguardia_parser_version", "1.0");
+end

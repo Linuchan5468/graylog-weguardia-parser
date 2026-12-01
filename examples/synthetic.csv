@@ -1,0 +1,8 @@
+message
+example-device log|fw_v4|loglev=4|event=test|sip=192.0.2.10|dip=198.51.100.20|sport=12345|dport=443|protocol=6|act=accept|req_byte=0|res_byte=128|r_sip=198.51.100.20|r_dip=192.0.2.10|description=synthetic description=a|b
+example-device log|vpn|loglev=4|event=test|sip=192.0.2.10|dip=198.51.100.20|sport=12345|dport=443|protocol=6|description=synthetic description=a|b
+example-device log|user|loglev=4|event=test|description=synthetic description=a|b
+example-device log|network|loglev=4|event=test|description=synthetic description=a|b
+example-device log|system|loglev=4|event=test|description=synthetic description=a|b
+"example-device log|mail|loglev=4|event=test|subject=test|message=synthetic body=a|b
+second line"

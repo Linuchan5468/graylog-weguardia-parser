@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_end_time"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)end_time=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)end_time=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_end_time", x["value"]);
+end

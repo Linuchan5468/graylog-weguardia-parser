@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_loglev"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)loglev=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)loglev=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_loglev", x["value"]);
+end

@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_user"
+when
+  has_field("_wg_user") AND (true)
+then
+  set_field("user", to_string($message._wg_user));
+end

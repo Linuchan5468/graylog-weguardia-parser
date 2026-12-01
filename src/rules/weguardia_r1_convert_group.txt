@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_group"
+when
+  has_field("_wg_group") AND (true)
+then
+  set_field("weguardia_group", to_string($message._wg_group));
+end

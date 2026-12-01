@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_create_time"
+when
+  has_field("_wg_create_time") AND (regex("^[0-9]{1,18}$", to_string($message._wg_create_time)).matches == true)
+then
+  set_field("weguardia_create_time", to_long(to_string($message._wg_create_time)));
+end

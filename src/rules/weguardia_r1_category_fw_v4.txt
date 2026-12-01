@@ -1,0 +1,8 @@
+rule "weguardia_r1_category_fw_v4"
+when
+  has_field("_wg_payload") AND to_string($message.weguardia_category) == "fw_v4"
+then
+  set_field("logtype", "firewall");
+  set_field("eventfamily", "firewall");
+  set_field("weguardia_parse_status", "parsed");
+end

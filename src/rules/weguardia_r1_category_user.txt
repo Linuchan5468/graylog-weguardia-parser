@@ -1,0 +1,8 @@
+rule "weguardia_r1_category_user"
+when
+  has_field("_wg_payload") AND to_string($message.weguardia_category) == "user"
+then
+  set_field("logtype", "admin_audit");
+  set_field("eventfamily", "admin_audit");
+  set_field("weguardia_parse_status", "parsed");
+end

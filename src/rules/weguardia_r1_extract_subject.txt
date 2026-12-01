@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_subject"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)subject=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)subject=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_subject", x["value"]);
+end

@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_r_sip"
+when
+  has_field("_wg_r_sip") AND NOT (is_ip(value: to_string($message._wg_r_sip), attemptConversion: true))
+then
+  set_field("_wg_invalid", true);
+end

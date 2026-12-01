@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_session_id"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)session_id=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)session_id=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_session_id", x["value"]);
+end

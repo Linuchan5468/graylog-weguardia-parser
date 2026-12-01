@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_sip"
+when
+  has_field("_wg_sip") AND (is_ip(value: to_string($message._wg_sip), attemptConversion: true))
+then
+  set_field("srcip", to_ip(ip: to_string($message._wg_sip), defaultToNull: true));
+end

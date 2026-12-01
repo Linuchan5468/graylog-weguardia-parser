@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_protocol"
+when
+  has_field("_wg_protocol") AND NOT (regex("^[0-9]{1,18}$", to_string($message._wg_protocol)).matches == true AND to_long(to_string($message._wg_protocol)) <= 255)
+then
+  set_field("_wg_invalid", true);
+end

@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_timeout"
+when
+  has_field("_wg_timeout") AND (regex("^[0-9]{1,18}$", to_string($message._wg_timeout)).matches == true)
+then
+  set_field("weguardia_timeout", to_long(to_string($message._wg_timeout)));
+end

@@ -1,0 +1,32 @@
+{
+  "rows": 6,
+  "categories": {
+    "fw_v4": 1,
+    "vpn": 1,
+    "user": 1,
+    "network": 1,
+    "system": 1,
+    "mail": 1
+  },
+  "invalid_values": [],
+  "extracted_field_counts": {
+    "srcip": 2,
+    "dstip": 2,
+    "srcport": 2,
+    "dstport": 2,
+    "proto": 2,
+    "action": 1,
+    "event": 6,
+    "severity": 6,
+    "sentbyte": 1,
+    "rcvdbyte": 1,
+    "weguardia_reply_srcip": 1,
+    "weguardia_reply_dstip": 1,
+    "subject": 1
+  },
+  "local_extraction_checks_passed": true,
+  "graylog_compiled": false,
+  "server_import_tested": false,
+  "limitation": "Python regex/extraction validation only; not Graylog pipeline execution or Java regex validation.",
+  "scope": "Six synthetic cases."
+}

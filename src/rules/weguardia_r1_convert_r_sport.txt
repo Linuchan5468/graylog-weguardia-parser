@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_r_sport"
+when
+  has_field("_wg_r_sport") AND (regex("^[0-9]{1,18}$", to_string($message._wg_r_sport)).matches == true AND to_long(to_string($message._wg_r_sport)) <= 65535)
+then
+  set_field("weguardia_reply_srcport", to_long(to_string($message._wg_r_sport)));
+end

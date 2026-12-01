@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_event_code"
+when
+  has_field("_wg_event_code") AND (true)
+then
+  set_field("eventcode", to_string($message._wg_event_code));
+end

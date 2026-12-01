@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_delta_time"
+when
+  has_field("_wg_delta_time") AND (regex("^[0-9]{1,18}$", to_string($message._wg_delta_time)).matches == true)
+then
+  set_field("duration", to_long(to_string($message._wg_delta_time)));
+end

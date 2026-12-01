@@ -1,0 +1,8 @@
+rule "weguardia_r1_category_mail"
+when
+  has_field("_wg_payload") AND to_string($message.weguardia_category) == "mail"
+then
+  set_field("logtype", "notification");
+  set_field("eventfamily", "notification");
+  set_field("weguardia_parse_status", "parsed");
+end

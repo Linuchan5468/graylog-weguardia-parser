@@ -1,0 +1,7 @@
+rule "weguardia_r1_header"
+when
+  has_field("_wg_payload")
+then
+  let h = regex("(?s)^(.*?)(?:[|](?:description|message)=.*)?$", to_string($message._wg_payload), ["header"]);
+  set_field("_wg_header", h["header"]);
+end

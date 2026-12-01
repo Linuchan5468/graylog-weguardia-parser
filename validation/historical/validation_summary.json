@@ -1,0 +1,7 @@
+{
+  "invalid_values": [],
+  "local_extraction_checks_passed": true,
+  "graylog_compiled": false,
+  "server_import_tested": false,
+  "limitation": "Python regex/extraction validation only; not Graylog pipeline execution or Java regex validation."
+}

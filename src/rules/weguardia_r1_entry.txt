@@ -1,0 +1,13 @@
+rule "weguardia_r1_entry"
+when
+  has_field("message") AND NOT has_field("weguardia_parser_version") AND regex("(?s)^(\\S+) log\\|([a-zA-Z0-9_]+)\\|(.*)$", to_string($message.message)).matches == true
+then
+  let e = regex("(?s)^(\\S+) log\\|([a-zA-Z0-9_]+)\\|(.*)$", to_string($message.message), ["device", "category", "payload"]);
+  set_field("devname", e["device"]);
+  set_field("vendor", "Weguardia");
+  set_field("app", "weguardia");
+  set_field("weguardia_category", e["category"]);
+  set_field("_wg_payload", e["payload"]);
+  set_field("weguardia_parser_version", "1.0");
+  set_field("weguardia_parse_status", "unsupported");
+end

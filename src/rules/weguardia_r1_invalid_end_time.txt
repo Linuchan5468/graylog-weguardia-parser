@@ -1,0 +1,6 @@
+rule "weguardia_r1_invalid_end_time"
+when
+  has_field("_wg_end_time") AND NOT (regex("^[0-9]{1,18}$", to_string($message._wg_end_time)).matches == true)
+then
+  set_field("_wg_invalid", true);
+end

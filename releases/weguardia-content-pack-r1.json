@@ -1,0 +1,2871 @@
+{
+  "v": "1",
+  "id": "cee7995d-4d4a-5dfb-a694-f7f018bb4d13",
+  "rev": 1,
+  "name": "Weguardia Syslog Parser for Graylog 7.1.9",
+  "summary": "Canonical fields compatible with the project AXGATE/OPNsense parsers.",
+  "description": "Disconnected parser. Local checks only; server import, compilation and simulator not tested.",
+  "vendor": "Local Weguardia log analysis",
+  "url": "",
+  "server_version": "7.1.9",
+  "parameters": [],
+  "entities": [
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "8204a18c-433f-53af-817c-85d33611e9da",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_entry"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_entry\"\nwhen\n  has_field(\"message\") AND NOT has_field(\"weguardia_parser_version\") AND regex(\"(?s)^(\\\\S+) log\\\\|([a-zA-Z0-9_]+)\\\\|(.*)$\", to_string($message.message)).matches == true\nthen\n  let e = regex(\"(?s)^(\\\\S+) log\\\\|([a-zA-Z0-9_]+)\\\\|(.*)$\", to_string($message.message), [\"device\", \"category\", \"payload\"]);\n  set_field(\"devname\", e[\"device\"]);\n  set_field(\"vendor\", \"Weguardia\");\n  set_field(\"app\", \"weguardia\");\n  set_field(\"weguardia_category\", e[\"category\"]);\n  set_field(\"_wg_payload\", e[\"payload\"]);\n  set_field(\"weguardia_parser_version\", \"1.0\");\n  set_field(\"weguardia_parse_status\", \"unsupported\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "ce8d1004-f9e5-5752-bdea-fb4e81585eb5",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_header"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_header\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  let h = regex(\"(?s)^(.*?)(?:[|](?:description|message)=.*)?$\", to_string($message._wg_payload), [\"header\"]);\n  set_field(\"_wg_header\", h[\"header\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6a3e46be-1693-5404-a986-078b7304a76f",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_sip\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)sip=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)sip=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_sip\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "dea496ea-2452-56c2-84f7-0aee14bc6950",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_sip\"\nwhen\n  has_field(\"_wg_sip\") AND (is_ip(value: to_string($message._wg_sip), attemptConversion: true))\nthen\n  set_field(\"srcip\", to_ip(ip: to_string($message._wg_sip), defaultToNull: true));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "ae5c658c-70d5-5cac-9f4b-11c993d4edff",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_sip\"\nwhen\n  has_field(\"_wg_sip\") AND NOT (is_ip(value: to_string($message._wg_sip), attemptConversion: true))\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "a5862bc3-390c-55fc-b64d-329db603a5dc",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_dip\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)dip=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)dip=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_dip\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "85033260-3115-5fd7-9d50-a02658ac38e5",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_dip\"\nwhen\n  has_field(\"_wg_dip\") AND (is_ip(value: to_string($message._wg_dip), attemptConversion: true))\nthen\n  set_field(\"dstip\", to_ip(ip: to_string($message._wg_dip), defaultToNull: true));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "9e9dba27-aee6-5699-b5be-65e405f3d896",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_dip\"\nwhen\n  has_field(\"_wg_dip\") AND NOT (is_ip(value: to_string($message._wg_dip), attemptConversion: true))\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "dbfafb55-9324-5e0c-9d99-df420ab7d50e",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_sport\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)sport=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)sport=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_sport\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "133165eb-4087-5533-ad00-0e8fac7605ea",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_sport\"\nwhen\n  has_field(\"_wg_sport\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_sport)).matches == true AND to_long(to_string($message._wg_sport)) <= 65535)\nthen\n  set_field(\"srcport\", to_long(to_string($message._wg_sport)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "988da830-fbd4-52a5-b842-d3d9fb7f01f8",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_sport\"\nwhen\n  has_field(\"_wg_sport\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_sport)).matches == true AND to_long(to_string($message._wg_sport)) <= 65535)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6bb32bf2-5ef6-5f60-9a9b-129d08ee6e63",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_dport\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)dport=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)dport=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_dport\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "328715ba-ed3f-5729-befb-52764863543b",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_dport\"\nwhen\n  has_field(\"_wg_dport\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_dport)).matches == true AND to_long(to_string($message._wg_dport)) <= 65535)\nthen\n  set_field(\"dstport\", to_long(to_string($message._wg_dport)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "c722ec73-815d-59d3-af2d-e30338fcd3b1",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_dport\"\nwhen\n  has_field(\"_wg_dport\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_dport)).matches == true AND to_long(to_string($message._wg_dport)) <= 65535)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "1c824fde-a789-582c-bc95-47e0b4de95ce",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_protocol"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_protocol\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)protocol=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)protocol=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_protocol\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "de7c7de5-f88b-5962-9e2b-c0b4dd8a954f",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_protocol"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_protocol\"\nwhen\n  has_field(\"_wg_protocol\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_protocol)).matches == true AND to_long(to_string($message._wg_protocol)) <= 255)\nthen\n  set_field(\"proto\", to_long(to_string($message._wg_protocol)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "09e06e9a-3a3f-5aca-8004-d367839b01f6",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_protocol"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_protocol\"\nwhen\n  has_field(\"_wg_protocol\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_protocol)).matches == true AND to_long(to_string($message._wg_protocol)) <= 255)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "30984b62-a7cc-5da3-a62b-98e911a8b42d",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_act"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_act\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)act=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)act=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_act\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6a092901-f9a3-51fa-8b18-7a31a9dfaf8e",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_act"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_act\"\nwhen\n  has_field(\"_wg_act\") AND (true)\nthen\n  set_field(\"action\", to_string($message._wg_act));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "f24c4c74-fbed-505a-b134-5834515b3dcd",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_event"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_event\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)event=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)event=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_event\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "69835758-11bd-5755-9010-3915cf8b50a1",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_event"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_event\"\nwhen\n  has_field(\"_wg_event\") AND (true)\nthen\n  set_field(\"event\", to_string($message._wg_event));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "06211b46-f109-5a82-9ee6-fda7af24a8c1",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_event_code"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_event_code\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)event_code=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)event_code=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_event_code\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "64e2c97d-e309-524d-bfa2-e00d8718d80c",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_event_code"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_event_code\"\nwhen\n  has_field(\"_wg_event_code\") AND (true)\nthen\n  set_field(\"eventcode\", to_string($message._wg_event_code));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "74c7991a-6692-5586-8bac-21215bfbc4f3",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_session_id"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_session_id\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)session_id=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)session_id=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_session_id\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "69b65359-c80c-582c-be3f-afe5b4ad6f33",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_session_id"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_session_id\"\nwhen\n  has_field(\"_wg_session_id\") AND (true)\nthen\n  set_field(\"sessionid\", to_string($message._wg_session_id));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "d5a6b495-758d-57d3-9b8b-5a3a4e5ef350",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_rule_num"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_rule_num\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)rule_num=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)rule_num=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_rule_num\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "e47336a8-bc28-59fe-b0bc-89bc9c80ebd2",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_rule_num"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_rule_num\"\nwhen\n  has_field(\"_wg_rule_num\") AND (true)\nthen\n  set_field(\"policyid\", to_string($message._wg_rule_num));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "67280bc7-f3c2-5a0c-af01-b930ca6c7391",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_uid"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_uid\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)uid=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)uid=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_uid\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "2f1b3227-d947-5f54-b988-b6260a302e81",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_uid"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_uid\"\nwhen\n  has_field(\"_wg_uid\") AND (true)\nthen\n  set_field(\"userid\", to_string($message._wg_uid));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "823f5485-5a71-5975-8fe7-d42e6b5c1ac2",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_user"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_user\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)user=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)user=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_user\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "48d1ceee-d9eb-5246-ad65-355ef73fccf2",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_user"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_user\"\nwhen\n  has_field(\"_wg_user\") AND (true)\nthen\n  set_field(\"user\", to_string($message._wg_user));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "94371ecf-8ad1-5504-82c6-2c977ec7a700",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_result"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_result\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)result=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)result=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_result\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "d952731c-b52b-5b8f-9fd7-287e01570cb7",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_result"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_result\"\nwhen\n  has_field(\"_wg_result\") AND (true)\nthen\n  set_field(\"result\", to_string($message._wg_result));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "4132f624-5b8f-5119-b73c-6af073a7d535",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_loglev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_loglev\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)loglev=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)loglev=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_loglev\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "68ab2760-bf4a-54b4-8e8e-72bbcfa1aecd",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_loglev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_loglev\"\nwhen\n  has_field(\"_wg_loglev\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_loglev)).matches == true AND to_long(to_string($message._wg_loglev)) <= 7)\nthen\n  set_field(\"severity\", to_long(to_string($message._wg_loglev)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "f5a184cc-7ae9-5608-8c81-3ad79110f97d",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_loglev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_loglev\"\nwhen\n  has_field(\"_wg_loglev\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_loglev)).matches == true AND to_long(to_string($message._wg_loglev)) <= 7)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "21f5caed-9307-55c7-8867-3e1769be61ef",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_group"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_group\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)group=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)group=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_group\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "113384b4-ec28-51ed-8754-2f705b2d86b9",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_group"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_group\"\nwhen\n  has_field(\"_wg_group\") AND (true)\nthen\n  set_field(\"weguardia_group\", to_string($message._wg_group));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "d5101032-b0de-50f8-9154-d4bc06205ec4",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_grouplev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_grouplev\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)grouplev=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)grouplev=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_grouplev\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "e668a164-960b-5627-8e92-662970b0527e",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_grouplev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_grouplev\"\nwhen\n  has_field(\"_wg_grouplev\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_grouplev)).matches == true)\nthen\n  set_field(\"weguardia_grouplev\", to_long(to_string($message._wg_grouplev)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "e4c8d181-b8d2-5dde-991d-f87aa9872ae9",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_grouplev"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_grouplev\"\nwhen\n  has_field(\"_wg_grouplev\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_grouplev)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "b1316827-0d17-546f-837f-811c042f162f",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_req_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_req_byte\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)req_byte=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)req_byte=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_req_byte\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "ff6991d8-aed3-54e6-9946-95b0b8448f23",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_req_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_req_byte\"\nwhen\n  has_field(\"_wg_req_byte\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_req_byte)).matches == true)\nthen\n  set_field(\"sentbyte\", to_long(to_string($message._wg_req_byte)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "056163bd-7c21-5b42-ad90-04afd9793b98",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_req_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_req_byte\"\nwhen\n  has_field(\"_wg_req_byte\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_req_byte)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "333f4667-18fc-5944-a57f-d8307a3a9dc4",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_res_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_res_byte\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)res_byte=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)res_byte=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_res_byte\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "98bb0508-b424-5a02-af32-75377da71637",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_res_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_res_byte\"\nwhen\n  has_field(\"_wg_res_byte\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_res_byte)).matches == true)\nthen\n  set_field(\"rcvdbyte\", to_long(to_string($message._wg_res_byte)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "f378799e-8798-5128-b58f-74e0284eaf03",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_res_byte"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_res_byte\"\nwhen\n  has_field(\"_wg_res_byte\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_res_byte)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "703a6fb3-762a-5508-b927-5d08c99ff0e3",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_req_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_req_packet\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)req_packet=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)req_packet=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_req_packet\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "8613521d-665b-5b5a-b31b-743c8ded7fe1",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_req_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_req_packet\"\nwhen\n  has_field(\"_wg_req_packet\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_req_packet)).matches == true)\nthen\n  set_field(\"sentpkt\", to_long(to_string($message._wg_req_packet)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "194a2852-c0fc-534d-b54e-0f004c01ff20",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_req_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_req_packet\"\nwhen\n  has_field(\"_wg_req_packet\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_req_packet)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "fcf669c3-04f7-595c-abbf-d25f1ec1be49",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_res_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_res_packet\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)res_packet=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)res_packet=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_res_packet\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "a707a7b6-63f8-57cc-bc1e-97c762e3f839",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_res_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_res_packet\"\nwhen\n  has_field(\"_wg_res_packet\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_res_packet)).matches == true)\nthen\n  set_field(\"rcvdpkt\", to_long(to_string($message._wg_res_packet)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "4f8b1dae-e1da-5fcf-beca-fc5b590f6338",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_res_packet"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_res_packet\"\nwhen\n  has_field(\"_wg_res_packet\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_res_packet)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "51580f7b-f4c8-5b10-818c-48893f8d2a09",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_delta_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_delta_time\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)delta_time=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)delta_time=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_delta_time\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "43902e86-f171-51ed-8530-d5cc3d12401a",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_delta_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_delta_time\"\nwhen\n  has_field(\"_wg_delta_time\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_delta_time)).matches == true)\nthen\n  set_field(\"duration\", to_long(to_string($message._wg_delta_time)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "d3b4ad18-6bfc-59d7-b61a-49559a224bc0",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_delta_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_delta_time\"\nwhen\n  has_field(\"_wg_delta_time\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_delta_time)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "2d446211-4e49-5cfe-828d-053974425470",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_create_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_create_time\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)create_time=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)create_time=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_create_time\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "95962f62-4979-51ef-8b00-e4c935c31491",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_create_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_create_time\"\nwhen\n  has_field(\"_wg_create_time\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_create_time)).matches == true)\nthen\n  set_field(\"weguardia_create_time\", to_long(to_string($message._wg_create_time)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "2c35082e-975c-5203-9a5b-e1dd717e8a17",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_create_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_create_time\"\nwhen\n  has_field(\"_wg_create_time\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_create_time)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "b2e5ebc0-ef42-5c27-8d8c-ff85d270b6c4",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_end_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_end_time\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)end_time=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)end_time=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_end_time\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "0318da87-8d13-5e94-b238-c63507e26495",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_end_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_end_time\"\nwhen\n  has_field(\"_wg_end_time\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_end_time)).matches == true)\nthen\n  set_field(\"weguardia_end_time\", to_long(to_string($message._wg_end_time)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "f48327c2-1cb4-5bcd-8569-77367dced28e",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_end_time"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_end_time\"\nwhen\n  has_field(\"_wg_end_time\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_end_time)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "a92c78c8-ea63-5cae-8c76-5d92240e44b9",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_timeout"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_timeout\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)timeout=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)timeout=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_timeout\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "61932ab0-a39a-5bfd-ba71-53131edbd967",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_timeout"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_timeout\"\nwhen\n  has_field(\"_wg_timeout\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_timeout)).matches == true)\nthen\n  set_field(\"weguardia_timeout\", to_long(to_string($message._wg_timeout)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "83b8cbdc-e6df-5359-9018-31df9cb41445",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_timeout"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_timeout\"\nwhen\n  has_field(\"_wg_timeout\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_timeout)).matches == true)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "5cba11ca-4757-5336-af14-967e2cacf768",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_module"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_module\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)module=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)module=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_module\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "19e16436-a5c1-5520-9ecc-e2aefc9f58ab",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_module"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_module\"\nwhen\n  has_field(\"_wg_module\") AND (true)\nthen\n  set_field(\"weguardia_module\", to_string($message._wg_module));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "b460f890-d962-52f4-b45c-6185c3a0a0b0",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_device"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_device\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)device=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)device=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_device\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "eabe76df-6be4-57d4-864a-014e898f1dd9",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_device"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_device\"\nwhen\n  has_field(\"_wg_device\") AND (true)\nthen\n  set_field(\"weguardia_device\", to_string($message._wg_device));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "3d59906a-a7ea-5a64-bd1d-7c3828158618",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_subject"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_subject\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)subject=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)subject=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_subject\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6de7e858-7186-5eba-bbab-cbc8d25eb43f",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_subject"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_subject\"\nwhen\n  has_field(\"_wg_subject\") AND (true)\nthen\n  set_field(\"subject\", to_string($message._wg_subject));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "33c5f8e7-6664-50d4-8e61-7fe99f344f7b",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_r_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_r_sip\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)r_sip=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)r_sip=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_r_sip\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "30c170f2-fad9-54ce-9444-f15081cf72fb",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_r_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_r_sip\"\nwhen\n  has_field(\"_wg_r_sip\") AND (is_ip(value: to_string($message._wg_r_sip), attemptConversion: true))\nthen\n  set_field(\"weguardia_reply_srcip\", to_ip(ip: to_string($message._wg_r_sip), defaultToNull: true));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "0db1d415-f9a3-5b0a-a480-68025f205ce3",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_r_sip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_r_sip\"\nwhen\n  has_field(\"_wg_r_sip\") AND NOT (is_ip(value: to_string($message._wg_r_sip), attemptConversion: true))\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "9845351d-da9e-538f-90ee-14e03cd312f9",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_r_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_r_dip\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)r_dip=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)r_dip=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_r_dip\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "15b08ee9-ba68-5f5c-945c-c3ea005b6453",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_r_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_r_dip\"\nwhen\n  has_field(\"_wg_r_dip\") AND (is_ip(value: to_string($message._wg_r_dip), attemptConversion: true))\nthen\n  set_field(\"weguardia_reply_dstip\", to_ip(ip: to_string($message._wg_r_dip), defaultToNull: true));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "52dd92fd-6db6-5ab9-ade3-b75475a773f5",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_r_dip"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_r_dip\"\nwhen\n  has_field(\"_wg_r_dip\") AND NOT (is_ip(value: to_string($message._wg_r_dip), attemptConversion: true))\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "1f53bf1e-1cbb-552f-8d87-239beb770e7c",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_r_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_r_sport\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)r_sport=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)r_sport=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_r_sport\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "22406a48-655d-59c8-9957-b01d1e5e49e6",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_r_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_r_sport\"\nwhen\n  has_field(\"_wg_r_sport\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_r_sport)).matches == true AND to_long(to_string($message._wg_r_sport)) <= 65535)\nthen\n  set_field(\"weguardia_reply_srcport\", to_long(to_string($message._wg_r_sport)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "4c53975f-13ee-59c3-a6ce-8159a45b2d0c",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_r_sport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_r_sport\"\nwhen\n  has_field(\"_wg_r_sport\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_r_sport)).matches == true AND to_long(to_string($message._wg_r_sport)) <= 65535)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "cc7b9c16-8d38-5c3f-920b-fc7ec51dd2d4",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_extract_r_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_extract_r_dport\"\nwhen\n  has_field(\"_wg_header\") AND regex(\"(?:^|\\\\|)r_dport=([^|]+)\", to_string($message._wg_header)).matches == true\nthen\n  let x = regex(\"(?:^|\\\\|)r_dport=([^|]+)\", to_string($message._wg_header), [\"value\"]);\n  set_field(\"_wg_r_dport\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "1f8d6a44-6b4b-503e-a40d-251aa1c4ecc2",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_convert_r_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_convert_r_dport\"\nwhen\n  has_field(\"_wg_r_dport\") AND (regex(\"^[0-9]{1,18}$\", to_string($message._wg_r_dport)).matches == true AND to_long(to_string($message._wg_r_dport)) <= 65535)\nthen\n  set_field(\"weguardia_reply_dstport\", to_long(to_string($message._wg_r_dport)));\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "8db6adae-052a-5473-9b4f-4d04ba67d9e7",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_invalid_r_dport"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_invalid_r_dport\"\nwhen\n  has_field(\"_wg_r_dport\") AND NOT (regex(\"^[0-9]{1,18}$\", to_string($message._wg_r_dport)).matches == true AND to_long(to_string($message._wg_r_dport)) <= 65535)\nthen\n  set_field(\"_wg_invalid\", true);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "a86b248d-387f-548c-a5cb-2cf429ae8972",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_text_description"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_text_description\"\nwhen\n  has_field(\"_wg_payload\") AND regex(\"(?s)(?:^|\\\\|)description=(.*)$\", to_string($message._wg_payload)).matches == true\nthen\n  let x = regex(\"(?s)(?:^|\\\\|)description=(.*)$\", to_string($message._wg_payload), [\"value\"]);\n  set_field(\"msg\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "54d24f02-f7fc-515d-b56f-b3ced67f96c5",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_text_message"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_text_message\"\nwhen\n  has_field(\"_wg_payload\") AND regex(\"(?s)(?:^|\\\\|)message=(.*)$\", to_string($message._wg_payload)).matches == true\nthen\n  let x = regex(\"(?s)(?:^|\\\\|)message=(.*)$\", to_string($message._wg_payload), [\"value\"]);\n  set_field(\"weguardia_mail_body\", x[\"value\"]);\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "3dc6ce18-9581-5841-be46-ea2ce8621af7",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_fw_v4"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_fw_v4\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"fw_v4\"\nthen\n  set_field(\"logtype\", \"firewall\");\n  set_field(\"eventfamily\", \"firewall\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "7b5d3443-5453-5e85-a088-0402a3c19f45",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_vpn"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_vpn\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"vpn\"\nthen\n  set_field(\"logtype\", \"vpn\");\n  set_field(\"eventfamily\", \"vpn\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6a7a494c-b632-541f-9cbb-08a40e483d99",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_user"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_user\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"user\"\nthen\n  set_field(\"logtype\", \"admin_audit\");\n  set_field(\"eventfamily\", \"admin_audit\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "abe6779a-2ece-5dd6-ac0c-998d9f9a89cb",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_network"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_network\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"network\"\nthen\n  set_field(\"logtype\", \"network\");\n  set_field(\"eventfamily\", \"network\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "573b69d8-94c9-51fc-ac1e-5ad7750d9eb5",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_system"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_system\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"system\"\nthen\n  set_field(\"logtype\", \"system\");\n  set_field(\"eventfamily\", \"system\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "87ce1b21-9558-5877-a751-d170889898b8",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_category_mail"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_category_mail\"\nwhen\n  has_field(\"_wg_payload\") AND to_string($message.weguardia_category) == \"mail\"\nthen\n  set_field(\"logtype\", \"notification\");\n  set_field(\"eventfamily\", \"notification\");\n  set_field(\"weguardia_parse_status\", \"parsed\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "12345709-d72c-5667-bc52-e593e4b030e3",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_protocol_6"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_protocol_6\"\nwhen\n  has_field(\"_wg_protocol\") AND to_string($message._wg_protocol) == \"6\"\nthen\n  set_field(\"ipproto\", \"tcp\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "af8c849c-5646-582a-bbfb-d9d97c00c150",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_protocol_17"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_protocol_17\"\nwhen\n  has_field(\"_wg_protocol\") AND to_string($message._wg_protocol) == \"17\"\nthen\n  set_field(\"ipproto\", \"udp\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "5fc64e14-f053-5bf8-b6be-75e99e40fd5f",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_protocol_1"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_protocol_1\"\nwhen\n  has_field(\"_wg_protocol\") AND to_string($message._wg_protocol) == \"1\"\nthen\n  set_field(\"ipproto\", \"icmp\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "a9fdf4d6-12d3-545f-b507-101744217d03",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_protocol_58"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_protocol_58\"\nwhen\n  has_field(\"_wg_protocol\") AND to_string($message._wg_protocol) == \"58\"\nthen\n  set_field(\"ipproto\", \"icmpv6\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "ffdc7a17-7f39-5923-a1bf-f5921a2f8145",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_partial"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_partial\"\nwhen\n  has_field(\"_wg_invalid\")\nthen\n  set_field(\"weguardia_parse_status\", \"partial\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "56d0e08b-da6f-53da-9511-ac6b82a4527a",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_continue_2"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_continue_2\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  set_field(\"weguardia_parser_version\", \"1.0\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "3ca2e4d6-1dbf-5e72-a810-b0db6ac7a899",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_continue_3"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_continue_3\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  set_field(\"weguardia_parser_version\", \"1.0\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "f9557206-964a-5076-a284-5d4e0374ee39",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_continue_4"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_continue_4\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  set_field(\"weguardia_parser_version\", \"1.0\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "958a2774-7dec-5545-94be-74616d4cfe01",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_continue_5"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_continue_5\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  set_field(\"weguardia_parser_version\", \"1.0\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline_rule",
+        "version": "1"
+      },
+      "id": "6adf8f3b-17a8-5659-b7c7-99386cb67cfd",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "weguardia_r1_cleanup"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Weguardia parser r1"
+        },
+        "source": {
+          "@type": "string",
+          "@value": "rule \"weguardia_r1_cleanup\"\nwhen\n  has_field(\"_wg_payload\")\nthen\n  remove_field(\"_wg_payload\");\n  remove_field(\"_wg_header\");\n  remove_field(\"_wg_invalid\");\n  remove_field(\"_wg_sip\");\n  remove_field(\"_wg_dip\");\n  remove_field(\"_wg_sport\");\n  remove_field(\"_wg_dport\");\n  remove_field(\"_wg_protocol\");\n  remove_field(\"_wg_act\");\n  remove_field(\"_wg_event\");\n  remove_field(\"_wg_event_code\");\n  remove_field(\"_wg_session_id\");\n  remove_field(\"_wg_rule_num\");\n  remove_field(\"_wg_uid\");\n  remove_field(\"_wg_user\");\n  remove_field(\"_wg_result\");\n  remove_field(\"_wg_loglev\");\n  remove_field(\"_wg_group\");\n  remove_field(\"_wg_grouplev\");\n  remove_field(\"_wg_req_byte\");\n  remove_field(\"_wg_res_byte\");\n  remove_field(\"_wg_req_packet\");\n  remove_field(\"_wg_res_packet\");\n  remove_field(\"_wg_delta_time\");\n  remove_field(\"_wg_create_time\");\n  remove_field(\"_wg_end_time\");\n  remove_field(\"_wg_timeout\");\n  remove_field(\"_wg_module\");\n  remove_field(\"_wg_device\");\n  remove_field(\"_wg_subject\");\n  remove_field(\"_wg_r_sip\");\n  remove_field(\"_wg_r_dip\");\n  remove_field(\"_wg_r_sport\");\n  remove_field(\"_wg_r_dport\");\nend\n"
+        }
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    },
+    {
+      "v": "1",
+      "type": {
+        "name": "pipeline",
+        "version": "1"
+      },
+      "id": "5b92d2e6-1322-524b-97e6-81ed075b7f76",
+      "data": {
+        "title": {
+          "@type": "string",
+          "@value": "Weguardia syslog parser r1"
+        },
+        "description": {
+          "@type": "string",
+          "@value": "Connect only to the dedicated Weguardia source stream."
+        },
+        "source": {
+          "@type": "string",
+          "@value": "pipeline \"Weguardia syslog parser r1\"\nstage 0 match either\n  rule \"weguardia_r1_entry\";\nstage 1 match either\n  rule \"weguardia_r1_header\";\nstage 2 match either\n  rule \"weguardia_r1_extract_sip\";\n  rule \"weguardia_r1_extract_dip\";\n  rule \"weguardia_r1_extract_sport\";\n  rule \"weguardia_r1_extract_dport\";\n  rule \"weguardia_r1_extract_protocol\";\n  rule \"weguardia_r1_extract_act\";\n  rule \"weguardia_r1_extract_event\";\n  rule \"weguardia_r1_extract_event_code\";\n  rule \"weguardia_r1_extract_session_id\";\n  rule \"weguardia_r1_extract_rule_num\";\n  rule \"weguardia_r1_extract_uid\";\n  rule \"weguardia_r1_extract_user\";\n  rule \"weguardia_r1_extract_result\";\n  rule \"weguardia_r1_extract_loglev\";\n  rule \"weguardia_r1_extract_group\";\n  rule \"weguardia_r1_extract_grouplev\";\n  rule \"weguardia_r1_extract_req_byte\";\n  rule \"weguardia_r1_extract_res_byte\";\n  rule \"weguardia_r1_extract_req_packet\";\n  rule \"weguardia_r1_extract_res_packet\";\n  rule \"weguardia_r1_extract_delta_time\";\n  rule \"weguardia_r1_extract_create_time\";\n  rule \"weguardia_r1_extract_end_time\";\n  rule \"weguardia_r1_extract_timeout\";\n  rule \"weguardia_r1_extract_module\";\n  rule \"weguardia_r1_extract_device\";\n  rule \"weguardia_r1_extract_subject\";\n  rule \"weguardia_r1_extract_r_sip\";\n  rule \"weguardia_r1_extract_r_dip\";\n  rule \"weguardia_r1_extract_r_sport\";\n  rule \"weguardia_r1_extract_r_dport\";\n  rule \"weguardia_r1_text_description\";\n  rule \"weguardia_r1_text_message\";\n  rule \"weguardia_r1_continue_2\";\nstage 3 match either\n  rule \"weguardia_r1_convert_sip\";\n  rule \"weguardia_r1_invalid_sip\";\n  rule \"weguardia_r1_convert_dip\";\n  rule \"weguardia_r1_invalid_dip\";\n  rule \"weguardia_r1_convert_sport\";\n  rule \"weguardia_r1_invalid_sport\";\n  rule \"weguardia_r1_convert_dport\";\n  rule \"weguardia_r1_invalid_dport\";\n  rule \"weguardia_r1_convert_protocol\";\n  rule \"weguardia_r1_invalid_protocol\";\n  rule \"weguardia_r1_convert_act\";\n  rule \"weguardia_r1_convert_event\";\n  rule \"weguardia_r1_convert_event_code\";\n  rule \"weguardia_r1_convert_session_id\";\n  rule \"weguardia_r1_convert_rule_num\";\n  rule \"weguardia_r1_convert_uid\";\n  rule \"weguardia_r1_convert_user\";\n  rule \"weguardia_r1_convert_result\";\n  rule \"weguardia_r1_convert_loglev\";\n  rule \"weguardia_r1_invalid_loglev\";\n  rule \"weguardia_r1_convert_group\";\n  rule \"weguardia_r1_convert_grouplev\";\n  rule \"weguardia_r1_invalid_grouplev\";\n  rule \"weguardia_r1_convert_req_byte\";\n  rule \"weguardia_r1_invalid_req_byte\";\n  rule \"weguardia_r1_convert_res_byte\";\n  rule \"weguardia_r1_invalid_res_byte\";\n  rule \"weguardia_r1_convert_req_packet\";\n  rule \"weguardia_r1_invalid_req_packet\";\n  rule \"weguardia_r1_convert_res_packet\";\n  rule \"weguardia_r1_invalid_res_packet\";\n  rule \"weguardia_r1_convert_delta_time\";\n  rule \"weguardia_r1_invalid_delta_time\";\n  rule \"weguardia_r1_convert_create_time\";\n  rule \"weguardia_r1_invalid_create_time\";\n  rule \"weguardia_r1_convert_end_time\";\n  rule \"weguardia_r1_invalid_end_time\";\n  rule \"weguardia_r1_convert_timeout\";\n  rule \"weguardia_r1_invalid_timeout\";\n  rule \"weguardia_r1_convert_module\";\n  rule \"weguardia_r1_convert_device\";\n  rule \"weguardia_r1_convert_subject\";\n  rule \"weguardia_r1_convert_r_sip\";\n  rule \"weguardia_r1_invalid_r_sip\";\n  rule \"weguardia_r1_convert_r_dip\";\n  rule \"weguardia_r1_invalid_r_dip\";\n  rule \"weguardia_r1_convert_r_sport\";\n  rule \"weguardia_r1_invalid_r_sport\";\n  rule \"weguardia_r1_convert_r_dport\";\n  rule \"weguardia_r1_invalid_r_dport\";\n  rule \"weguardia_r1_continue_3\";\nstage 4 match either\n  rule \"weguardia_r1_category_fw_v4\";\n  rule \"weguardia_r1_category_vpn\";\n  rule \"weguardia_r1_category_user\";\n  rule \"weguardia_r1_category_network\";\n  rule \"weguardia_r1_category_system\";\n  rule \"weguardia_r1_category_mail\";\n  rule \"weguardia_r1_protocol_6\";\n  rule \"weguardia_r1_protocol_17\";\n  rule \"weguardia_r1_protocol_1\";\n  rule \"weguardia_r1_protocol_58\";\n  rule \"weguardia_r1_continue_4\";\nstage 5 match either\n  rule \"weguardia_r1_partial\";\n  rule \"weguardia_r1_continue_5\";\nstage 6 match either\n  rule \"weguardia_r1_cleanup\";\nend\n"
+        },
+        "connected_streams": []
+      },
+      "constraints": [
+        {
+          "type": "server-version",
+          "version": ">=7.1.9"
+        }
+      ]
+    }
+  ]
+}

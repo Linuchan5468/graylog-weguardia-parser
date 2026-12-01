@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_module"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)module=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)module=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_module", x["value"]);
+end

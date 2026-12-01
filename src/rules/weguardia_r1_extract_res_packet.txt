@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_res_packet"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)res_packet=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)res_packet=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_res_packet", x["value"]);
+end

@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_create_time"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)create_time=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)create_time=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_create_time", x["value"]);
+end

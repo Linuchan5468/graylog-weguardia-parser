@@ -1,0 +1,6 @@
+rule "weguardia_r1_protocol_17"
+when
+  has_field("_wg_protocol") AND to_string($message._wg_protocol) == "17"
+then
+  set_field("ipproto", "udp");
+end

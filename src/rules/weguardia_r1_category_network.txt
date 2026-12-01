@@ -1,0 +1,8 @@
+rule "weguardia_r1_category_network"
+when
+  has_field("_wg_payload") AND to_string($message.weguardia_category) == "network"
+then
+  set_field("logtype", "network");
+  set_field("eventfamily", "network");
+  set_field("weguardia_parse_status", "parsed");
+end

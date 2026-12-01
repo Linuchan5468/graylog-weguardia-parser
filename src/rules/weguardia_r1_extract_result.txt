@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_result"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)result=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)result=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_result", x["value"]);
+end

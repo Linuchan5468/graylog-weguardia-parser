@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_req_byte"
+when
+  has_field("_wg_req_byte") AND (regex("^[0-9]{1,18}$", to_string($message._wg_req_byte)).matches == true)
+then
+  set_field("sentbyte", to_long(to_string($message._wg_req_byte)));
+end

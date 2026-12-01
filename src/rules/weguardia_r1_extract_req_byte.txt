@@ -1,0 +1,7 @@
+rule "weguardia_r1_extract_req_byte"
+when
+  has_field("_wg_header") AND regex("(?:^|\\|)req_byte=([^|]+)", to_string($message._wg_header)).matches == true
+then
+  let x = regex("(?:^|\\|)req_byte=([^|]+)", to_string($message._wg_header), ["value"]);
+  set_field("_wg_req_byte", x["value"]);
+end

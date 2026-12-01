@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_device"
+when
+  has_field("_wg_device") AND (true)
+then
+  set_field("weguardia_device", to_string($message._wg_device));
+end

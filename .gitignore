@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.zip
+private/
+*.csv.gz
+.DS_Store

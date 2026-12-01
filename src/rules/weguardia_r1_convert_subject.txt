@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_subject"
+when
+  has_field("_wg_subject") AND (true)
+then
+  set_field("subject", to_string($message._wg_subject));
+end

@@ -1,0 +1,6 @@
+rule "weguardia_r1_convert_rule_num"
+when
+  has_field("_wg_rule_num") AND (true)
+then
+  set_field("policyid", to_string($message._wg_rule_num));
+end

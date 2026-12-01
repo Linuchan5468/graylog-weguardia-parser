@@ -1,0 +1,7 @@
+rule "weguardia_r1_text_message"
+when
+  has_field("_wg_payload") AND regex("(?s)(?:^|\\|)message=(.*)$", to_string($message._wg_payload)).matches == true
+then
+  let x = regex("(?s)(?:^|\\|)message=(.*)$", to_string($message._wg_payload), ["value"]);
+  set_field("weguardia_mail_body", x["value"]);
+end

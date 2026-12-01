@@ -1,0 +1,6 @@
+rule "weguardia_r1_partial"
+when
+  has_field("_wg_invalid")
+then
+  set_field("weguardia_parse_status", "partial");
+end
